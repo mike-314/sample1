@@ -1,0 +1,92 @@
+# ===========================
+#     .NET / C# ignores
+# ===========================
+
+# Build results
+bin/
+obj/
+build/
+[Bb]uild/
+[Ll]ogs/
+
+# Publish artifacts
+publish/
+app.publish/
+*.dbmdl
+
+# Backup & cache files
+*.pdb
+*.cache
+*.log
+*.svclog
+*.pidb
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Roslyn / VS caching
+.vs/
+.vscode/
+
+# NuGet
+*.nupkg
+.nuget/
+packages/
+*.snupkg
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# StyleCop / Analyzer cache
+StyleCopReport.xml
+
+# Rider / JetBrains
+.idea/
+*.DotSettings.user
+_ReSharper.Caches/
+.jetbrains/
+
+# Test results
+TestResult*/
+coverage.json
+coverage.cobertura.xml
+coverage.opencover.xml
+*.coverage
+*.coveragexml
+
+# ==================================================================
+# WPF / MVVM / Toolkit specific
+# ==================================================================
+
+# Generated partial files from MVVM Toolkit source generators
+**/obj/**/*.g.cs
+**/obj/**/*.g.i.cs
+**/obj/**/*.AssemblyInfo.cs
+**/obj/**/*.GlobalUsings.g.cs
+
+# Local runtime config
+appstate.json
+*.runtimeconfig.json
+
+# ==================================================================
+# OS junk files
+# ==================================================================
+
+# Windows
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+*.bat~
+
+
+# macOS
+.DS_Store
+._*
+.AppleDouble
+*.swm
+*~
+
+# Linux
+*.swp
+

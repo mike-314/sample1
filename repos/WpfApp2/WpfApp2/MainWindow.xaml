@@ -1,0 +1,105 @@
+﻿<Window x:Class="WpfApp2.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:WpfApp2"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="850" Width="800">
+
+    <Window.DataContext>
+        <local:MyMainVM></local:MyMainVM>
+    </Window.DataContext>
+        
+    <Window.Resources>
+        
+        <!--Converters-->
+        <local:RGBToBrushConverter x:Key="RGBToBrush"></local:RGBToBrushConverter>
+        
+        <!--Styles-->
+        
+        
+        <Style x:Key="commonButton" TargetType="Button">
+            <Setter Property="Background" Value="PaleVioletRed">
+            </Setter>
+        </Style>
+        
+        <Style x:Key="triggerForegroundMouse" TargetType="Button" BasedOn="{StaticResource commonButton}">
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="Azure">
+                    </Setter>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        
+        <Style x:Key="eventLayoutSpin" TargetType="Button">
+            <Setter Property="LayoutTransform">
+                <Setter.Value>
+                    <RotateTransform Angle="0">
+                    </RotateTransform>
+                </Setter.Value>
+            </Setter>
+            
+            <Style.Triggers>
+                <EventTrigger RoutedEvent="MouseEnter">
+                    <BeginStoryboard>
+                        <Storyboard >
+                            <DoubleAnimation Storyboard.TargetProperty="LayoutTransform.Angle" Duration="0:0:4" From="0" To="360" >
+                            </DoubleAnimation>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </EventTrigger>
+            </Style.Triggers>
+            
+        </Style>
+
+        <Style x:Key="opacityEvent" TargetType="Button">
+            <Style.Triggers>
+                <EventTrigger RoutedEvent="MouseEnter">
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0" Duration="0:0:1">
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:1" BeginTime="0:0:1">
+                            </DoubleAnimation>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </EventTrigger>
+            </Style.Triggers>
+        </Style>
+        
+    </Window.Resources>
+    
+    <StackPanel>
+        <Button Margin="10,10,10,10" Name="First" Width="140" Height="30" Content="Text 1" FontSize="20" Style="{StaticResource commonButton}">
+        </Button>
+        <Button Margin="10,10,10,10" Name="Second" Width="140" Height="30" Content="Text 2" FontSize="20" Style="{StaticResource eventLayoutSpin}">
+        </Button>
+
+        
+        
+        <Button Margin="10,10,10,10" Name="Third" Width="140" Height="30" Content="Text 3" FontSize="20" Style="{StaticResource opacityEvent}">
+        </Button>
+
+        <Slider Value="{Binding Path=Red, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"  x:Name="SliderRed" Width="420" Margin="10,10,10,10" Height="42" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" />
+        <TextBox TextWrapping="Wrap" Text="{Binding  Path=Red, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="120" />
+        <Slider Value="{Binding Path=Green, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" x:Name="SliderGreen" Width="420" Margin="10,10,10,10" Height="42" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" />
+        <TextBox TextWrapping="Wrap" Text="{Binding Path=Green, Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Width="120" ></TextBox>
+        <Slider Value="{Binding Path=Blue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" x:Name="SliderBlue" Width="420" Margin="10,10,10,10" Height="42" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" />
+        <TextBox TextWrapping="Wrap" Text="{Binding Mode=TwoWay, Path=Blue, UpdateSourceTrigger=PropertyChanged}" Width="120"></TextBox>
+        <Rectangle Margin="10,10,10,10" Height="59" Stroke="Black" Width="428">
+            <Rectangle.Fill>
+                <MultiBinding Converter="{StaticResource RGBToBrush}">
+                    <Binding ElementName="SliderRed" Path="Value"></Binding>
+                    <Binding ElementName="SliderGreen" Path="Value"></Binding>
+                    <Binding ElementName="SliderBlue" Path="Value"></Binding>
+                </MultiBinding>
+            </Rectangle.Fill>
+        </Rectangle>
+
+        <TextBlock Margin="10,10,10,10" FontSize="16" Text="{Binding Path=Counter}"></TextBlock>
+        <Button Margin="10,10,10,10" Width="140" Height="30" Content="Increase Counter" FontSize="20" Command="{Binding Path=IncrementCounterBy3Command}"></Button>
+
+    </StackPanel>
+</Window>
