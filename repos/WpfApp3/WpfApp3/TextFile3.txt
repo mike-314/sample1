@@ -1,0 +1,124 @@
+﻿Chcemy behavior, który:
+
+działa tylko na elementach UI typu FrameworkElement,
+
+zapisuje oryginalny ScaleX i ScaleY,
+
+po MouseEnter → ustawia ScaleTransform(1.2, 1.2)
+
+po MouseLeave → przywraca oryginalny rozmiar.
+
+Dzięki temu unikamy XAML triggerów i możemy doczepić to do dowolnej kontrolki (Button, TextBox, Image, Rectangle…).
+
+2. Klasa zachowania
+
+Upewnij się, że masz paczkę Microsoft.Xaml.Behaviors.Wpf (NuGet).
+
+using System.Windows;
+using System.Windows.Input;
+using System.Windows.Media;
+using Microsoft.Xaml.Behaviors;
+
+namespace WpfApp
+{
+    public class HoverScaleBehavior : Behavior<FrameworkElement>
+    {
+        private double originalScaleX = 1.0;
+        private double originalScaleY = 1.0;
+
+        public double ScaleFactor { get; set; } = 1.2;
+
+        protected override void OnAttached()
+        {
+            base.OnAttached();
+
+            // Upewniamy się, że element ma transformację
+            if (AssociatedObject.RenderTransform is not ScaleTransform)
+            {
+                AssociatedObject.RenderTransform = new ScaleTransform(1, 1);
+            }
+
+            var scale = (ScaleTransform)AssociatedObject.RenderTransform;
+            originalScaleX = scale.ScaleX;
+            originalScaleY = scale.ScaleY;
+
+            // Subskrypcja eventów
+            AssociatedObject.MouseEnter += OnMouseEnter;
+            AssociatedObject.MouseLeave += OnMouseLeave;
+        }
+
+        protected override void OnDetaching()
+        {
+            AssociatedObject.MouseEnter -= OnMouseEnter;
+            AssociatedObject.MouseLeave -= OnMouseLeave;
+
+            base.OnDetaching();
+        }
+
+        private void OnMouseEnter(object sender, MouseEventArgs e)
+        {
+            if (AssociatedObject.RenderTransform is ScaleTransform scale)
+            {
+                scale.ScaleX = ScaleFactor;
+                scale.ScaleY = ScaleFactor;
+            }
+        }
+
+        private void OnMouseLeave(object sender, MouseEventArgs e)
+        {
+            if (AssociatedObject.RenderTransform is ScaleTransform scale)
+            {
+                scale.ScaleX = originalScaleX;
+                scale.ScaleY = originalScaleY;
+            }
+        }
+    }
+}
+
+3. Włączenie Behavior w XAML
+
+Dodajesz namespace’y:
+
+xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+xmlns:local="clr-namespace:WpfApp"
+
+
+Teraz w kontrolce, np. Button:
+
+<Button Content="Najedź na mnie!" Width="200" Height="50" FontSize="20">
+    <i:Interaction.Behaviors>
+        <local:HoverScaleBehavior ScaleFactor="1.3" />
+    </i:Interaction.Behaviors>
+</Button>
+
+
+Albo w Image — działa identycznie:
+
+<Image Source="cat.png" Width="200">
+    <i:Interaction.Behaviors>
+        <local:HoverScaleBehavior ScaleFactor="1.5" />
+    </i:Interaction.Behaviors>
+</Image>
+
+4. Co tu się dzieje? (bardzo krótko)
+Element	Rola
+Behavior<FrameworkElement>	Ograniczamy zachowanie, żeby działało na UI kontrolkach
+OnAttached()	Moment podpięcia do kontrolki → zapisujemy stan + subskrypcja eventów
+OnDetaching()	Sprzątanie (odpinamy eventy, żeby nie robić memory leaków)
+AssociatedObject	Tymczasowa referencja do kontrolki z XAML
+ScaleFactor	Parametr konfigurowalny z XAML
+MouseEnter / MouseLeave	Wywołują powiększanie i przywracanie rozmiaru
+5. Dlaczego Behavior zamiast Trigger?
+
+Plusy:
+
+✔ możesz użyć tego na dowolnym elemencie bez kopiowania triggerów
+✔ logika w jednym miejscu → reusable
+✔ pozwala obsługiwać bardziej zaawansowaną logikę niż XAML
+✔ idealne do MVVM (zero code-behind)
+
+6. Minimalny mental model (do zapamiętania)
+
+Behavior = klasa z logiką UI, którą doczepiasz w XAML jak LEGO.
+Masz OnAttached, OnDetaching, AssociatedObject, eventy.
+To nie jest ViewModel — to logika widoku (View layer).
