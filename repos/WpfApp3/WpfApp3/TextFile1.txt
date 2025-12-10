@@ -1,0 +1,347 @@
+﻿SECTION 1 — BASIC XAML SYNTAX
+
+A control in XAML:
+
+<Button Content="Click me" Width="100" Height="30" />
+
+
+Self-closing tag:
+
+<TextBox Width="120" />
+
+
+Nested elements:
+
+<Button Width="150">
+    <StackPanel>
+        <TextBlock Text="Hello" />
+    </StackPanel>
+</Button>
+
+====================================================
+SECTION 2 — LAYOUT PANELS
+
+StackPanel — stacks vertically/horizontally:
+
+<StackPanel Orientation="Vertical">
+    <Button Content="A" />
+    <Button Content="B" />
+</StackPanel>
+
+
+Grid — table layout (most important):
+
+<Grid>
+    <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+    </Grid.RowDefinitions>
+    <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto"/>
+        <ColumnDefinition Width="*"/>
+    </Grid.ColumnDefinitions>
+</Grid>
+
+
+DockPanel:
+
+<DockPanel>
+    <Button Content="Top" DockPanel.Dock="Top"/>
+    <Button Content="Fill"/>
+</DockPanel>
+
+
+WrapPanel:
+
+<WrapPanel>
+    <Button Content="1" Width="60"/>
+    <Button Content="2" Width="60"/>
+</WrapPanel>
+
+
+Canvas (absolute positioning):
+
+<Canvas>
+    <Button Content="X" Canvas.Left="20" Canvas.Top="40"/>
+</Canvas>
+
+====================================================
+SECTION 3 — BINDING (DATA BINDING)
+
+Basic binding:
+
+<TextBlock Text="{Binding Username}" />
+
+
+Two-way binding:
+
+<TextBox Text="{Binding Age, Mode=TwoWay}" />
+
+
+Binding to another control:
+
+<TextBlock Text="{Binding ElementName=Slider1, Path=Value}" />
+
+
+Update on typing:
+
+Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"
+
+====================================================
+SECTION 4 — DATA CONTEXT
+
+Set DataContext:
+
+<Window.DataContext>
+    <local:MainViewModel/>
+</Window.DataContext>
+
+
+Alternative in code-behind:
+
+DataContext = new MainViewModel();
+
+====================================================
+SECTION 5 — INotifyPropertyChanged
+
+Manual implementation:
+
+public class ViewModel : INotifyPropertyChanged
+{
+    public event PropertyChangedEventHandler PropertyChanged;
+
+    protected void OnPropertyChanged(string name)
+        => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+
+    private int count;
+    public int Count
+    {
+        get => count;
+        set { count = value; OnPropertyChanged(nameof(Count)); }
+    }
+}
+
+====================================================
+SECTION 6 — MVVM TOOLKIT SHORTCUTS
+
+ViewModel using MVVM Toolkit:
+
+public partial class MainViewModel : ObservableObject
+{
+    [ObservableProperty] private int counter;
+
+    [RelayCommand]
+    private void Increment()
+    {
+        Counter++;
+    }
+}
+
+
+Generated automatically:
+
+CounterChanged partial method
+
+IncrementCommand property
+
+====================================================
+SECTION 7 — COMMANDS
+
+Binding a command:
+
+<Button Content="Add" Command="{Binding IncrementCommand}"/>
+
+
+Command with parameter:
+
+<Button Content="Delete" Command="{Binding DeleteCommand}" CommandParameter="{Binding}" />
+
+
+RelayCommand with parameter:
+
+[RelayCommand]
+private void Delete(TaskItem task) { ... }
+
+====================================================
+SECTION 8 — LISTS AND ObservableCollection
+
+ObservableCollection auto-notifies UI on add/remove:
+
+public ObservableCollection<TaskItem> Tasks { get; } = new();
+
+
+Binding a list:
+
+<ListBox ItemsSource="{Binding Tasks}" SelectedItem="{Binding SelectedTask, Mode=TwoWay}">
+    <ListBox.ItemTemplate>
+        <DataTemplate>
+            <TextBlock Text="{Binding Title}"/>
+        </DataTemplate>
+    </ListBox.ItemTemplate>
+</ListBox>
+
+====================================================
+SECTION 9 — STYLES
+
+Global style:
+
+<Window.Resources>
+    <Style TargetType="Button">
+        <Setter Property="Background" Value="LightBlue"/>
+    </Style>
+</Window.Resources>
+
+
+Named style:
+
+<Style x:Key="Danger">
+    <Setter Property="Foreground" Value="Red"/>
+</Style>
+
+<Button Style="{StaticResource Danger}" Content="Delete"/>
+
+====================================================
+SECTION 10 — TRIGGERS
+
+Property trigger:
+
+<Style TargetType="Button">
+    <Style.Triggers>
+        <Trigger Property="IsMouseOver" Value="True">
+             <Setter Property="Foreground" Value="Blue"/>
+        </Trigger>
+    </Style.Triggers>
+</Style>
+
+
+Event trigger animation:
+
+<EventTrigger RoutedEvent="MouseEnter">
+    <BeginStoryboard>
+        <Storyboard>
+            <DoubleAnimation Storyboard.TargetProperty="Opacity" To="0.5" Duration="0:0:1"/>
+        </Storyboard>
+    </BeginStoryboard>
+</EventTrigger>
+
+====================================================
+SECTION 11 — CONTROL TEMPLATES
+
+Redefine UI of a control:
+
+<ControlTemplate x:Key="RoundButton" TargetType="Button">
+    <Border Background="Orange" CornerRadius="20">
+        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </Border>
+</ControlTemplate>
+
+
+Apply:
+
+<Button Template="{StaticResource RoundButton}" Content="OK"/>
+
+====================================================
+SECTION 12 — CONVERTERS
+
+Converter class:
+
+public class BoolToColorConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        => (bool)value ? Brushes.Green : Brushes.Red;
+
+    public object ConvertBack(object value, ...) => throw new NotImplementedException();
+}
+
+
+Use in XAML:
+
+<Window.Resources>
+    <local:BoolToColorConverter x:Key="BoolToColor"/>
+</Window.Resources>
+
+<TextBlock Foreground="{Binding IsValid, Converter={StaticResource BoolToColor}}"/>
+
+====================================================
+SECTION 13 — DEPENDENCY PROPERTIES
+
+Definition:
+
+public static readonly DependencyProperty TitleProperty =
+    DependencyProperty.Register("Title", typeof(string), typeof(MyControl));
+
+public string Title
+{
+    get => (string)GetValue(TitleProperty);
+    set => SetValue(TitleProperty, value);
+}
+
+====================================================
+SECTION 14 — ATTACHED PROPERTIES
+public static class FocusBehavior
+{
+    public static readonly DependencyProperty IsFocusedProperty =
+        DependencyProperty.RegisterAttached("IsFocused", typeof(bool), typeof(FocusBehavior),
+        new PropertyMetadata(false, OnChanged));
+
+    public static void SetIsFocused(UIElement element, bool value) => element.SetValue(IsFocusedProperty, value);
+    public static bool GetIsFocused(UIElement element) => (bool)element.GetValue(IsFocusedProperty);
+    
+    private static void OnChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is TextBox tb && (bool)e.NewValue)
+            tb.Focus();
+    }
+}
+
+
+Use:
+
+<TextBox local:FocusBehavior.IsFocused="True"/>
+
+====================================================
+SECTION 15 — DRAG AND DROP (ListBox Example)
+<ListBox PreviewMouseMove="ListBox_PreviewMouseMove"/>
+
+
+Handler:
+
+private void ListBox_PreviewMouseMove(object sender, MouseEventArgs e)
+{
+    if (e.LeftButton == MouseButtonState.Pressed)
+        DragDrop.DoDragDrop((DependencyObject)sender, ((ListBox)sender).SelectedItem, DragDropEffects.Copy);
+}
+
+====================================================
+SECTION 16 — JSON SAVE / LOAD (Simple Persistence)
+
+Save:
+
+File.WriteAllText("state.json", JsonSerializer.Serialize(this));
+
+
+Load:
+
+var vm = JsonSerializer.Deserialize<MainViewModel>(File.ReadAllText("state.json"));
+
+====================================================
+SECTION 17 — RESOURCE DICTIONARIES
+
+Separate styles into reusable files:
+
+<ResourceDictionary Source="Styles/Buttons.xaml"/>
+
+====================================================
+SECTION 18 — COMMON ERRORS
+
+Binding fails:
+
+Property must be public
+
+Must raise PropertyChanged OR be ObservableProperty
+
+Wrong DataContext
+
+Wrong path name
+
+XAML errors do not break compile unless {Binding ...} fails at runtime.
