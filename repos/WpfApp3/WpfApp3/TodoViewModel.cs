@@ -7,6 +7,7 @@ using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Windows;
 using WpfApp3;
 
 namespace WpfApp3
@@ -65,6 +66,12 @@ namespace WpfApp3
         partial void OnSelectedTaskChanged(TaskItem? oldValue, TaskItem? newValue)
         {
             DeleteTaskCommand.NotifyCanExecuteChanged();
+        }
+
+        [RelayCommand]
+        private void CloseApp()
+        {
+            Application.Current.Shutdown();
         }
 
         // gdy zmieni się tytuł/treść/status/data dowolnego zadania → zapis

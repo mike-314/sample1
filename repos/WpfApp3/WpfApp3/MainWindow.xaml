@@ -5,10 +5,17 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:WpfApp3"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
+        Title="MainWindow" Height="450" Width="800"
+        PreviewKeyDown="Window_PreviewKeyDown">
 
+    <Window.InputBindings>
+        <KeyBinding Key="Escape"
+                Command="{Binding CloseAppCommand}" />
 
-
+        <KeyBinding Key="A"
+                Modifiers="Shift"
+                Command="{Binding CloseAppCommand}" />
+    </Window.InputBindings>
     <Window.DataContext>
         <local:TodoViewModel/>
     </Window.DataContext>

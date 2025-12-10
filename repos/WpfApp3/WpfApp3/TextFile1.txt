@@ -345,3 +345,59 @@ Wrong DataContext
 Wrong path name
 
 XAML errors do not break compile unless {Binding ...} fails at runtime.
+
+WPF — Najważniejsze Eventy (które warto znać i pamiętać)
+Uniwersalne (dla wszystkich kontrolek)
+Event	Kiedy się uruchamia	Użycie
+Loaded	Gdy UI pojawi się pierwszy raz	Inicjalizacja widoku (rzadko potrzebne przy MVVM)
+Unloaded	Gdy kontrolka znika z UI	Sprzątanie zasobów
+SizeChanged	Gdy kontrolka zmienia rozmiar	Dynamiczny layout / animacje
+DataContextChanged	Gdy zmienia się VM	Debug bindingów / aktualizacja UI
+Mysz
+Event	Typ	Użycie
+MouseEnter	bubbling	Hover UI, highlight
+MouseLeave	bubbling	Undo hover
+MouseDown / PreviewMouseDown	bubbling/tunneling	Kliknięcie myszy
+MouseUp	bubbling	Po puszczeniu przycisku
+MouseMove / PreviewMouseMove	bubbling/tunneling	Drag & Drop, rysowanie
+MouseWheel	bubbling	Zoom, scroll customowy
+
+Zapamiętaj:
+
+Preview* = tuneluje od góry (Window) → do wewnątrz
+
+normalne = bubbling od elementu → w górę
+
+Klawiatura
+Event	Typ	Użycie
+KeyDown / PreviewKeyDown	bubbling/tunneling	Hotkeys, shortcuts
+KeyUp	bubbling	Puszczenie klawisza
+TextInput	bubbling	Wpisywanie tekstu
+Fokus
+Event	Użycie
+GotFocus	Gdy kontrolka przejmie fokus
+LostFocus	Gdy kontrolka traci fokus
+LostKeyboardFocus	Przydatne do walidacji formularzy
+Kontrolki listowe (ListBox, ListView, DataGrid)
+Event	Użycie
+SelectionChanged	Zmieniono wybrany element
+PreviewMouseMove	Drag & Drop
+Drop	Zakończenie Drag & Drop
+DragEnter, DragLeave	Wizualizacja stref przeciągania
+Button / Commanding
+Event	Użycie
+Click	Tylko w klasycznym podejściu (w MVVM → Command)
+Tekstowe (TextBox, RichTextBox)
+Event	Użycie
+TextChanged	Reakcja na wpisywanie tekstu
+SelectionChanged	Zmiana zaznaczenia tekstu
+Kontrolki formularzy
+Kontrolka	Event	Do czego
+Slider	ValueChanged	Reakcja na przesunięcie
+CheckBox	Checked / Unchecked	UI toggle
+ComboBox	SelectionChanged	Wybrano element
+Drag & Drop (uniwersalne)
+Event	Użycie
+PreviewMouseMove	Start przeciągania
+DragOver	W trakcie przeciągania
+Drop	Upuszczenie danych

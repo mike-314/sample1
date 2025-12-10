@@ -38,5 +38,14 @@ namespace WpfApp3
             }
         }
 
+        private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Escape)
+            {
+                System.Console.WriteLine("Escape pressed - closing window.");
+            }
+        }
+
+        
     }
 }
